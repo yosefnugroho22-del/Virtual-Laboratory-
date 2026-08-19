@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry Interactive Dashboard & Lab</title>
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS DASHBOARD MODERN --- */
+        :root {
+            --bg-color: #f4f7fe;
+            --sidebar-color: #ffffff;
+            --card-color: #ffffff;
+            --primary-color: #4318ff;
+            --text-main: #2b3674;
+            --text-sub: #a3edd;
+            --accent-color: #6ad2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .sidebar h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links li a {
+            text-decoration: none;
+            color: #a3edd;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links li a:hover, .nav-links li a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header-dash {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- VIRTUAL LAB & ANIMASI ALAT LAB --- */
+        .lab-area {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 200px;
+            border: 2px dashed #e0e5f2;
+            border-radius: 15px;
+            position: relative;
+            background-color: #fafbfc;
+        }
+
+        /* Animasi Tabung Reaksi */
+        .beaker {
+            width: 80px;
+            height: 120px;
+            border: 4px solid #2b3674;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40%;
+            background-color: #6ad2ff;
+            transition: height 0.5s ease, background-color 0.5s ease;
+        }
+
+        /* Animasi Gelembung */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            bottom: 0;
+            animation: rise 2s infinite ease-in;
+            display: none;
+        }
+
+        @keyframes rise {
+            0% { bottom: 0; opacity: 0; width: 6px; height: 6px; }
+            50% { opacity: 1; }
+            100% { bottom: 100%; opacity: 0; width: 12px; height: 12px; }
+        }
+
+        /* --- FORM & KALKULATOR KIMIA --- */
+        .calc-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input, select, button {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid #e0e5f2;
+            outline: none;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* --- QUIZ INTERAKTIF --- */
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .quiz-btn {
+            background-color: #f4f7fe;
+            color: var(--text-main);
+            text-align: left;
+        }
+
+        .quiz-btn:hover {
+            background-color: #e0e5f2;
+        }
+
+        .result-box {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGASI DASHBOARD -->
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-vial-circle-check"></i> ChemDash</h2>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fa-solid fa-house"></i> Dashboard Utama</a></li>
+            <li><a href="#vlab"><i class="fa-solid fa-flask"></i> Virtual Laboratory</a></li>
+            <li><a href="#calc"><i class="fa-solid fa-calculator"></i> Kalkulator Kimia</a></li>
+            <li><a href="#quiz"><i class="fa-solid fa-graduation-cap"></i> Kuis Interaktif</a></li>
+            <!-- Fitur Lama Tetap Dipertahankan -->
+            <li><a href="#materi"><i class="fa-solid fa-book"></i> Materi Pembelajaran</a></li>
+        </ul>
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-content">
+        
+        <div class="header-dash">
+            <div>
+                <h1>Modern Chemical Lab Dashboard</h1>
+                <p style="color: #a3edd;">Selamat datang di platform laboratorium interaktif.</p>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            
+            <!-- 1. VIRTUAL LABORATORY & ANIMASI ALAT LAB -->
+            <div class="card" id="vlab" style="grid-column: span 2;">
+                <h3><i class="fa-solid fa-flask-vial"></i> Virtual Laboratory (Animasi Interaktif)</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: #707ebe;">
+                    Pilih bahan kimia untuk dicampurkan ke dalam gelas kimia (beaker) di bawah ini:
+                </p>
+                
+                <div class="lab-area">
+                    <div class="beaker">
+                        <div class="liquid" id="liquid"></div>
+                        <div class="bubble" id="b1" style="left: 20%;"></div>
+                        <div class="bubble" id="b2" style="left: 50%; animation-delay: 0.5s;"></div>
+                        <div class="bubble" id="b3" style="left: 70%; animation-delay: 1s;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <button onclick="mixChemical('#ff5959', true)">Tambah Asam (HCl)</button>
+                    <button onclick="mixChemical('#5993ff', false)">Tambah Basa (NaOH)</button>
+                    <button onclick="resetLab()" style="background-color: #a3edd;">Reset Gelas</button>
+                </div>
+            </div>
+
+            <!-- 2. KALKULATOR KIMIA (Molaritas) -->
+            <div class="card" id="calc">
+                <h3><i class="fa-solid fa-calculator"></i> Kalkulator Molaritas</h3>
+                <div class="calc-group">
+                    <label style="font-size: 0.85rem;">Mol Zat Terlarut (n):</label>
+                    <input type="number" id="mol" placeholder="Contoh: 2">
+                    
+                    <label style="font-size: 0.85rem;">Volume Larutan (Liter):</label>
+                    <input type="number" id="volume" placeholder="Contoh: 1">
+                    
+                    <button onclick="calculateMolarity()">Hitung Molaritas (M)</button>
+                    
+                    <div class="result-box" id="calc-result">Molaritas: -</div>
+                </div>
+            </div>
+
+            <!-- 3. QUIZ INTERAKTIF -->
+            <div class="card" id="quiz">
+                <h3><i class="fa-solid fa-circle-question"></i> Kuis Singkat Kimia</h3>
+                <p id="quiz-question" style="font-size: 0.95rem;">Apa rumus kimia dari air?</p>
+                <div class="quiz-options">
+                    <button class="quiz-btn" onclick="checkAnswer(false)">A. CO2</button>
+                    <button class="quiz-btn" onclick="checkAnswer(true)">B. H2O</button>
+                    <button class="quiz-btn" onclick="checkAnswer(false)">C. NaCl</button>
+                </div>
+                <div class="result-box" id="quiz-result"></div>
+            </div>
+
+            <!-- 4. FITUR LAMA YANG TETAP DIPERTAHANKAN (Contoh Modul Materi) -->
+            <div class="card" id="materi" style="grid-column: span 3;">
+                <h3><i class="fa-solid fa-book-open"></i> Fitur Modul (Fitur Lama)</h3>
+                <p style="color: #707ebe;">Fitur lama website kamu seperti daftar materi, download PDF, atau galeri modul tersimpan aman di bagian ini tanpa terganggu oleh fitur interaktif yang baru ditambahkan.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT UNTUK INTERAKSI -->
+    <script>
+        /* Logic Virtual Lab & Animasi */
+        function mixChemical(color, hasBubbles) {
+            const liquid = document.getElementById('liquid');
+            const bubbles = document.querySelectorAll('.bubble');
+            
+            liquid.style.backgroundColor = color;
+            liquid.style.height = '75%';
+
+            bubbles.forEach(b => {
+                b.style.display = hasBubbles ? 'block' : 'none';
+            });
+        }
+
+        function resetLab() {
+            const liquid = document.getElementById('liquid');
+            const bubbles = document.querySelectorAll('.bubble');
+            
+            liquid.style.backgroundColor = '#6ad2ff';
+            liquid.style.height = '40%';
+            
+            bubbles.forEach(b => {
+                b.style.display = 'none';
+            });
+        }
+
+        /* Logic Kalkulator Kimia */
+        function calculateMolarity() {
+            const mol = parseFloat(document.getElementById('mol').value);
+            const volume = parseFloat(document.getElementById('volume').value);
+            const resultDiv = document.getElementById('calc-result');
+
+            if (!isNaN(mol) && !isNaN(volume) && volume > 0) {
+                const molarity = mol / volume;
+                resultDiv.innerText = `Molaritas: ${molarity.toFixed(2)} M`;
+            } else {
+                resultDiv.innerText = "Masukkan data yang valid!";
+            }
+        }
+
+        /* Logic Kuis Interaktif */
+        function checkAnswer(isCorrect) {
+            const resultDiv = document.getElementById('quiz-result');
+            if (isCorrect) {
+                resultDiv.style.color = "green";
+                resultDiv.innerText = "Jawaban Benar! 🎉";
+            } else {
+                resultDiv.style.color = "red";
+                resultDiv.innerText = "Jawaban Salah, coba lagi!";
+            }
+        }
+    </script>
+</body>
+</html>
